@@ -1,0 +1,290 @@
+from pathlib import Path
+import zipfile, textwrap
+
+base = Path('/mnt/data/BLACKMAGIC_FINAL')
+src = base / 'src'
+src.mkdir(parents=True, exist_ok=True)
+
+files = {
+    base / 'package.json': """
+{
+  "name": "blackmagic-final",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0"
+  }
+}
+""",
+    base / 'vite.config.js': """
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+""",
+    base / 'index.html': """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACKMAGIC</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
+""",
+    src / 'main.jsx': """
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import './style.css'
+
+function App() {
+  return (
+    <div className="app">
+      <div className="glow"></div>
+
+      <header className="header">
+        <h1>BLACKMAGIC</h1>
+        <button>Cent Dashboard</button>
+      </header>
+
+      <section className="hero">
+        <div className="balance">
+          <p>Total Balance</p>
+          <h2>18,420 cent</h2>
+        </div>
+
+        <div className="stats">
+          <div className="card">
+            <span>Profit Today</span>
+            <h3>+520 cent</h3>
+          </div>
+
+          <div className="card">
+            <span>Winrate</span>
+            <h3>84%</h3>
+          </div>
+
+          <div className="card">
+            <span>Total Trades</span>
+            <h3>231</h3>
+          </div>
+
+          <div className="card">
+            <span>Status</span>
+            <h3>Profitable</h3>
+          </div>
+        </div>
+      </section>
+
+      <section className="journal">
+        <h2>Recent Trades</h2>
+
+        <div className="trade">
+          <div>
+            <strong>XAUUSD</strong>
+            <p>BUY</p>
+          </div>
+
+          <div className="profit">+130 cent</div>
+        </div>
+
+        <div className="trade">
+          <div>
+            <strong>BTCUSD</strong>
+            <p>SELL</p>
+          </div>
+
+          <div className="loss">-40 cent</div>
+        </div>
+
+        <div className="trade">
+          <div>
+            <strong>EURUSD</strong>
+            <p>BUY</p>
+          </div>
+
+          <div className="profit">+95 cent</div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+)
+""",
+    src / 'style.css': """
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#050505;
+  color:white;
+}
+
+.app{
+  min-height:100vh;
+  padding:30px;
+  position:relative;
+  overflow:hidden;
+}
+
+.glow{
+  position:absolute;
+  width:400px;
+  height:400px;
+  background:#ff0000;
+  filter:blur(180px);
+  opacity:0.15;
+  top:-120px;
+  right:-100px;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:40px;
+  position:relative;
+  z-index:2;
+}
+
+.header h1{
+  color:#ff2b2b;
+  font-size:38px;
+}
+
+.header button{
+  background:#141414;
+  border:1px solid #2a2a2a;
+  color:#ff2b2b;
+  padding:12px 18px;
+  border-radius:14px;
+}
+
+.balance{
+  background:#101010;
+  border:1px solid #1f1f1f;
+  border-radius:24px;
+  padding:30px;
+  margin-bottom:24px;
+  position:relative;
+  z-index:2;
+}
+
+.balance p{
+  color:#888;
+}
+
+.balance h2{
+  color:#ff2b2b;
+  margin-top:12px;
+  font-size:46px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:#101010;
+  border:1px solid #1f1f1f;
+  border-radius:20px;
+  padding:24px;
+}
+
+.card span{
+  color:#888;
+}
+
+.card h3{
+  margin-top:10px;
+}
+
+.journal{
+  margin-top:35px;
+  background:#101010;
+  border:1px solid #1f1f1f;
+  border-radius:24px;
+  padding:24px;
+}
+
+.journal h2{
+  margin-bottom:20px;
+}
+
+.trade{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#151515;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:14px;
+}
+
+.trade p{
+  color:#777;
+  margin-top:5px;
+}
+
+.profit{
+  color:#00d26a;
+  font-weight:bold;
+}
+
+.loss{
+  color:#ff4a4a;
+  font-weight:bold;
+}
+
+@media(max-width:700px){
+  .header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:18px;
+  }
+
+  .balance h2{
+    font-size:32px;
+  }
+}
+"""
+}
+
+for path, content in files.items():
+    path.write_text(textwrap.dedent(content).strip(), encoding='utf-8')
+
+zip_path = '/mnt/data/BLACKMAGIC_FINAL.zip'
+
+with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+    for file in base.rglob('*'):
+        zipf.write(file, file.relative_to(base.parent))
+
+print(f"Created ZIP: {zip_path}")
